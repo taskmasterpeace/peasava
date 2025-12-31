@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useCallback, useRef, Suspense } from "react"
 import { useData } from "@/lib/data-context"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -23,7 +23,22 @@ import { CrisisMode } from "@/components/session/crisis-mode"
 import type { CrisisEvent } from "@/lib/types"
 import { saveSessionDraft, loadSessionDraft, clearSessionDraft } from "@/lib/storage"
 
+// Wrapper component to handle Suspense for useSearchParams
 export default function SessionPage() {
+  return (
+    <Suspense fallback={
+      <AppShell showAssistant={false}>
+        <div className="h-full flex items-center justify-center">
+          <div className="animate-pulse text-slate-500">Loading session...</div>
+        </div>
+      </AppShell>
+    }>
+      <SessionPageContent />
+    </Suspense>
+  )
+}
+
+function SessionPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { clients, targets, selectedClientId, selectClient, addSession, currentUser } = useData()
