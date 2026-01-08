@@ -1,7 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils"
-import { LayoutDashboard, Users, FileBarChart, UserCog, Settings, Calendar, Clipboard } from "lucide-react"
+import { LayoutDashboard, Users, FileBarChart, UserCog, Settings, Calendar, Clipboard, HelpCircle } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -15,6 +15,7 @@ const navItems = [
   { icon: FileBarChart, label: "Reports", href: "/reports" },
   { icon: UserCog, label: "Staff", href: "/staff" },
   { icon: Settings, label: "Settings", href: "/settings" },
+  { icon: HelpCircle, label: "Help", href: "/help" },
 ]
 
 export function Sidebar() {

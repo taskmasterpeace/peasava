@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABA Vantage - See How Different Colors Look</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1e293b;
+      color: white;
+      min-height: 100vh;
+    }
+
+    .palette-selector {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      padding: 15px 20px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #334155;
+    }
+
+    .palette-selector h3 {
+      font-size: 1rem;
+      color: #94a3b8;
+      margin-right: 10px;
+    }
+
+    .palette-btn {
+      padding: 10px 20px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .palette-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .palette-btn.active {
+      border-color: white;
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+    }
+
+    .btn-current { background: #14b8a6; color: white; }
+    .btn-sage { background: #6B9080; color: white; }
+    .btn-blue { background: #3B5998; color: white; }
+    .btn-plum { background: #7C3AED; color: white; }
+    .btn-sunrise { background: #F97316; color: white; }
+    .btn-enhanced { background: linear-gradient(135deg, #0D9488, #D97706); color: white; }
+
+    .app-preview {
+      margin-top: 80px;
+      padding: 20px;
+    }
+
+    .preview-label {
+      text-align: center;
+      padding: 20px;
+      font-size: 1.5rem;
+      color: #94a3b8;
+    }
+
+    .preview-label span {
+      color: white;
+      font-weight: bold;
+    }
+
+    /* APP MOCKUP */
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: var(--bg-main);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+      display: grid;
+      grid-template-columns: 260px 1fr 320px;
+      min-height: 700px;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      background: var(--sidebar-bg);
+      padding: 20px;
+      color: var(--sidebar-text);
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: white;
+    }
+
+    .nav-item {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.95rem;
+      transition: background 0.2s;
+    }
+
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      opacity: 0.7;
+    }
+
+    /* MAIN CONTENT */
+    .main-content {
+      background: var(--bg-main);
+      padding: 30px;
+    }
+
+    .page-header {
+      margin-bottom: 25px;
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .page-subtitle {
+      color: var(--text-muted);
+    }
+
+    /* ALERT BANNER */
+    .alert-banner {
+      background: var(--warning-bg);
+      border-left: 4px solid var(--warning);
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .alert-icon {
+      color: var(--warning);
+      font-size: 1.2rem;
+    }
+
+    .alert-text {
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    .alert-text strong {
+      color: var(--warning);
+    }
+
+    /* STATS CARDS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-value.success { color: var(--success); }
+    .stat-value.warning { color: var(--warning); }
+    .stat-value.primary { color: var(--primary); }
+
+    /* CLIENT LIST */
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 15px;
+    }
+
+    .client-list {
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .client-row {
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .client-row:last-child {
+      border-bottom: none;
+    }
+
+    .client-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .client-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .client-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .client-detail {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .client-status {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-mastery {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-stalled {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .status-variance {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* BUTTONS */
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--secondary-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* RIGHT RAIL */
+    .right-rail {
+      background: var(--rail-bg);
+      padding: 20px;
+      border-left: 1px solid var(--border);
+    }
+
+    .rail-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .schedule-item {
+      background: var(--card-bg);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .schedule-time {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .schedule-client {
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .schedule-therapist {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .quick-actions {
+      margin-top: 25px;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .action-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .action-secondary {
+      background: var(--card-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    /* THEME VARIABLES */
+
+    /* Current Teal */
+    .theme-current {
+      --primary: #14B8A6;
+      --primary-dark: #0F766E;
+      --accent: #14B8A6;
+      --sidebar-bg: #0F172A;
+      --sidebar-text: #E2E8F0;
+      --sidebar-hover: #1E293B;
+      --bg-main: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --rail-bg: #FFFFFF;
+      --border: #E2E8F0;
+      --text-primary: #1E293B;
+      --text-muted: #64748B;
+      --success: #22C55E;
+      --success-bg: #DCFCE7;
+      --warning: #F59E0B;
+      --warning-bg: #FEF3C7;
+      --danger: #EF4444;
+      --danger-bg: #FEE2E2;
+      --secondary-bg: #F1F5F9;
+    }
+
+    /* Warm Sage */
+    .theme-sage {
+      --primary: #6B9080;
+      --primary-dark: #3D5A45;
+      --accent: #D4A373;
+      --sidebar-bg: #3D5A45;
+      --sidebar-text: #E8E4E0;
+      --sidebar-hover: #4A6B52;
+      --bg-main: #FAF8F5;
+      --card-bg: #FFFFFF;
+      --rail-bg: #FFFFFF;
+      --border: #E8E4E0;
+      --text-primary: #2D3436;
+      --text-muted: #6B7280;
+      --success: #4ADE80;
+      --success-bg: #D1FAE5;
+      --warning: #E07A5F;
+      --warning-bg: #FEE2E2;
+      --danger: #C9184A;
+      --danger-bg: #FCE7F3;
+      --secondary-bg: #F3F0EB;
+    }
+
+    /* Confident Blue */
+    .theme-blue {
+      --primary: #3B5998;
+      --primary-dark: #1E3A5F;
+      --accent: #FF8A80;
+      --sidebar-bg: #1E3A5F;
+      --sidebar-text: #E0E7FF;
+      --sidebar-hover: #2D4A70;
+      --bg-main: #FFFFFF;
+      --card-bg: #FFFFFF;
+      --rail-bg: #F8FAFC;
+      --border: #E2E8F0;
+      --text-primary: #1A202C;
+      --text-muted: #6B7280;
+      --success: #10B981;
+      --success-bg: #D1FAE5;
+      --warning: #FBBF24;
+      --warning-bg: #FEF3C7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --secondary-bg: #F1F5F9;
+    }
+
+    /* Modern Plum */
+    .theme-plum {
+      --primary: #7C3AED;
+      --primary-dark: #4C1D95;
+      --accent: #6EE7B7;
+      --sidebar-bg: #4C1D95;
+      --sidebar-text: #E9D5FF;
+      --sidebar-hover: #5B21B6;
+      --bg-main: #F5F3FF;
+      --card-bg: #FFFFFF;
+      --rail-bg: #FFFFFF;
+      --border: #E9D5FF;
+      --text-primary: #334155;
+      --text-muted: #6B7280;
+      --success: #34D399;
+      --success-bg: #D1FAE5;
+      --warning: #FDBA74;
+      --warning-bg: #FEF3C7;
+      --danger: #EC4899;
+      --danger-bg: #FCE7F3;
+      --secondary-bg: #EDE9FE;
+    }
+
+    /* Sunrise Warm */
+    .theme-sunrise {
+      --primary: #F97316;
+      --primary-dark: #C2410C;
+      --accent: #38BDF8;
+      --sidebar-bg: #C2410C;
+      --sidebar-text: #FED7AA;
+      --sidebar-hover: #D4500E;
+      --bg-main: #FFFBF5;
+      --card-bg: #FFFFFF;
+      --rail-bg: #FFFFFF;
+      --border: #FED7AA;
+      --text-primary: #44403C;
+      --text-muted: #78716C;
+      --success: #22C55E;
+      --success-bg: #DCFCE7;
+      --warning: #EAB308;
+      --warning-bg: #FEF9C3;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --secondary-bg: #FFF7ED;
+    }
+
+    /* Enhanced Teal + Gold */
+    .theme-enhanced {
+      --primary: #0D9488;
+      --primary-dark: #134E4A;
+      --accent: #D97706;
+      --sidebar-bg: #134E4A;
+      --sidebar-text: #CCFBF1;
+      --sidebar-hover: #1A5D56;
+      --bg-main: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --rail-bg: #FFFFFF;
+      --border: #E2E8F0;
+      --text-primary: #1E293B;
+      --text-muted: #64748B;
+      --success: #059669;
+      --success-bg: #D1FAE5;
+      --warning: #F59E0B;
+      --warning-bg: #FEF3C7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --secondary-bg: #F0FDFA;
+    }
+
+    @media (max-width: 1200px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+      .sidebar, .right-rail {
+        display: none;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="palette-selector">
+    <h3>Pick a color scheme:</h3>
+    <button class="palette-btn btn-current active" onclick="setTheme('current')">Current Teal</button>
+    <button class="palette-btn btn-sage" onclick="setTheme('sage')">Warm Sage</button>
+    <button class="palette-btn btn-blue" onclick="setTheme('blue')">Confident Blue</button>
+    <button class="palette-btn btn-plum" onclick="setTheme('plum')">Modern Plum</button>
+    <button class="palette-btn btn-sunrise" onclick="setTheme('sunrise')">Sunrise Warm</button>
+    <button class="palette-btn btn-enhanced" onclick="setTheme('enhanced')">Teal + Gold</button>
+  </div>
+
+  <div class="app-preview">
+    <div class="preview-label">
+      This is how <span>ABA Vantage</span> would look with this color scheme
+    </div>
+
+    <div class="app-container theme-current" id="appContainer">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="logo">
+          <div class="logo-icon">AV</div>
+          <span>ABA Vantage</span>
+        </div>
+
+        <div class="nav-item active">
+          <span class="nav-icon">&#9632;</span>
+          Dashboard
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">&#9679;</span>
+          Clients
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">&#9654;</span>
+          Sessions
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">&#9783;</span>
+          Schedule
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">&#9997;</span>
+          Reports
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">&#9998;</span>
+          Staff
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon">&#9881;</span>
+          Settings
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT -->
+      <div class="main-content">
+        <div class="page-header">
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-subtitle">Welcome back! Here's what's happening today.</p>
+        </div>
+
+        <!-- Alert Banner -->
+        <div class="alert-banner">
+          <span class="alert-icon">&#9888;</span>
+          <span class="alert-text"><strong>2 clients</strong> need attention - Marcus J. has stalled progress, Emma T. shows high variance</span>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Active Clients</div>
+            <div class="stat-value primary">24</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Sessions Today</div>
+            <div class="stat-value">8</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Mastery Rate</div>
+            <div class="stat-value success">73%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Alerts</div>
+            <div class="stat-value warning">2</div>
+          </div>
+        </div>
+
+        <!-- Client List -->
+        <div class="section-title">Recent Clients</div>
+        <div class="client-list">
+          <div class="client-row">
+            <div class="client-info">
+              <div class="client-avatar">MJ</div>
+              <div>
+                <div class="client-name">Marcus Johnson</div>
+                <div class="client-detail">Next session: Today 2:00 PM</div>
+              </div>
+            </div>
+            <span class="client-status status-stalled">Stalled</span>
+          </div>
+          <div class="client-row">
+            <div class="client-info">
+              <div class="client-avatar">ET</div>
+              <div>
+                <div class="client-name">Emma Thompson</div>
+                <div class="client-detail">Next session: Today 3:30 PM</div>
+              </div>
+            </div>
+            <span class="client-status status-variance">Variance</span>
+          </div>
+          <div class="client-row">
+            <div class="client-info">
+              <div class="client-avatar">LK</div>
+              <div>
+                <div class="client-name">Liam Kim</div>
+                <div class="client-detail">Next session: Tomorrow 10:00 AM</div>
+              </div>
+            </div>
+            <span class="client-status status-mastery">Mastery</span>
+          </div>
+          <div class="client-row">
+            <div class="client-info">
+              <div class="client-avatar">SR</div>
+              <div>
+                <div class="client-name">Sofia Rodriguez</div>
+                <div class="client-detail">Next session: Tomorrow 1:00 PM</div>
+              </div>
+            </div>
+            <span class="client-status status-mastery">Mastery</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; gap: 12px;">
+          <button class="btn btn-primary">Start Session</button>
+          <button class="btn btn-secondary">View All Clients</button>
+          <button class="btn btn-accent">New Client</button>
+        </div>
+      </div>
+
+      <!-- RIGHT RAIL -->
+      <div class="right-rail">
+        <div class="rail-title">&#128197; Today's Schedule</div>
+
+        <div class="schedule-item">
+          <div class="schedule-time">9:00 AM - 10:30 AM</div>
+          <div class="schedule-client">Alex Chen</div>
+          <div class="schedule-therapist">with Sarah M. (RBT)</div>
+        </div>
+
+        <div class="schedule-item">
+          <div class="schedule-time">11:00 AM - 12:30 PM</div>
+          <div class="schedule-client">Jordan Williams</div>
+          <div class="schedule-therapist">with Mike R. (RBT)</div>
+        </div>
+
+        <div class="schedule-item">
+          <div class="schedule-time">2:00 PM - 3:30 PM</div>
+          <div class="schedule-client">Marcus Johnson</div>
+          <div class="schedule-therapist">with Sarah M. (RBT)</div>
+        </div>
+
+        <div class="schedule-item">
+          <div class="schedule-time">3:30 PM - 5:00 PM</div>
+          <div class="schedule-client">Emma Thompson</div>
+          <div class="schedule-therapist">with Dr. Patel (BCBA)</div>
+        </div>
+
+        <div class="quick-actions">
+          <div class="rail-title">&#9889; Quick Actions</div>
+          <button class="action-btn action-primary">+ New Session</button>
+          <button class="action-btn action-secondary">View Calendar</button>
+          <button class="action-btn action-secondary">Generate Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setTheme(theme) {
+      const container = document.getElementById('appContainer');
+      container.className = 'app-container theme-' + theme;
+
+      // Update active button
+      document.querySelectorAll('.palette-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>

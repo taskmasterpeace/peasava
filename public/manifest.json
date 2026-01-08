@@ -4,8 +4,8 @@
   "description": "Professional Clinical ABA Management Platform",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#14b8a6",
+  "background_color": "#134E4A",
+  "theme_color": "#0D9488",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [
